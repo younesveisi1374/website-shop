@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content="{{ csrf_token() }}" />
+    <title>{% block title %}فروشگاه {% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+      referrerpolicy="no-referrer"
+    />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="{{ url_for('products.home') }}">
+          <i class="fa-solid fa-store"></i>
+          <span>فروشگاه</span>
+        </a>
+        <nav class="nav">
+          <a href="{{ url_for('products.home') }}">خانه</a>
+          <a href="{{ url_for('products.products') }}">محصولات</a>
+          <a href="{{ url_for('pages.about') }}">درباره ما</a>
+          <a href="{{ url_for('pages.contact') }}">تماس با ما</a>
+          <a href="{{ url_for('admin.index') }}">ورود مدیر</a>
+          <button id="themeToggle" class="nav-btn" type="button" aria-label="تغییر تم">
+            <i class="fa-solid fa-sun"></i>
+          </button>
+          {% if user_logged_in %}
+            <a href="{{ url_for('cart.my_orders') }}">سفارش‌های من</a>
+            <a href="{{ url_for('auth.logout') }}">خروج ({{ username }})</a>
+          {% else %}
+            <a href="{{ url_for('auth.login') }}">ورود</a>
+            <a href="{{ url_for('auth.register') }}">ثبت‌نام</a>
+          {% endif %}
+          <a class="cart-link" href="{{ url_for('cart.cart') }}">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>سبد خرید</span>
+            <span id="cartCount" class="badge">{{ cart_count }}</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-area">
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>© فروشگاه کوچک</div>
+        <div class="footer-links">
+          <a href="{{ url_for('admin.index') }}">پنل مدیریت</a>
+        </div>
+      </div>
+    </footer>
+
+    <div id="toast" class="toast" aria-live="polite" aria-atomic="true"></div>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

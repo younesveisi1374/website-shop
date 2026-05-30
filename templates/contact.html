@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}تماس با ما | فروشگاه{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="section-head">
+      <h1>تماس با ما</h1>
+      <div class="muted">سؤال یا پیشنهاد دارید؟ پیام بگذارید.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <form class="form" method="post" action="{{ url_for('pages.contact') }}" id="contactForm" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <div class="form-row">
+            <label>نام</label>
+            <input name="name" type="text" required minlength="2" value="{{ form.name }}" />
+          </div>
+          <div class="form-row">
+            <label>ایمیل</label>
+            <input name="email" type="email" required value="{{ form.email }}" />
+          </div>
+          <div class="form-row">
+            <label>متن پیام</label>
+            <textarea name="message" rows="5" required minlength="5">{{ form.message }}</textarea>
+          </div>
+          <button class="btn btn-primary" type="submit">
+            <i class="fa-solid fa-paper-plane"></i>
+            ارسال پیام
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}دسته‌بندی‌ها | مدیریت{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="section-head">
+      <h1>دسته‌بندی‌ها</h1>
+      <div class="admin-actions">
+        <a class="btn btn-ghost" href="{{ url_for('admin.index') }}">داشبورد</a>
+      </div>
+    </div>
+
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:14px">
+      <div class="card">
+        <div class="card-body">
+          <h2 class="card-title">افزودن دسته‌بندی</h2>
+          <form class="form" method="post" action="{{ url_for('admin.categories') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <div class="form-row">
+              <label>نام</label>
+              <input name="name" type="text" required />
+            </div>
+            <div class="form-row">
+              <label>Slug (انگلیسی)</label>
+              <input name="slug" type="text" required />
+            </div>
+            <button class="btn btn-primary" type="submit">افزودن</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <h2 class="card-title">لیست دسته‌بندی‌ها</h2>
+          {% if categories %}
+            <div class="table">
+              <div class="table-head" style="grid-template-columns:1fr 1fr .4fr">
+                <div>نام</div>
+                <div>Slug</div>
+                <div></div>
+              </div>
+              {% for c in categories %}
+                <div class="table-row" style="grid-template-columns:1fr 1fr .4fr">
+                  <div class="truncate">{{ c.name }}</div>
+                  <div class="truncate">{{ c.slug }}</div>
+                  <div class="table-actions">
+                    <form method="post" action="{{ url_for('admin.category_delete', category_id=c.id) }}" data-confirm="حذف شود؟">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                      <button class="icon-btn danger" type="submit"><i class="fa-solid fa-trash"></i></button>
+                    </form>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty small">دسته‌ای ثبت نشده است.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

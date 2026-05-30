@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} | فروشگاه{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="card narrow">
+      <div class="card-body">
+        <h1 class="card-title">{{ title }}</h1>
+        <p class="muted">{{ message }}</p>
+        <div class="card-actions">
+          <a class="btn btn-primary" href="{{ url_for('products.home') }}">خانه</a>
+          <a class="btn btn-ghost" href="{{ url_for('products.products') }}">محصولات</a>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

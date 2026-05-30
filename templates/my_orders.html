@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}سفارش‌های من | فروشگاه{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="section-head">
+      <h1>سفارش‌های من</h1>
+      <a class="btn btn-ghost" href="{{ url_for('products.products') }}">بازگشت به محصولات</a>
+    </div>
+
+    {% if orders %}
+      <div class="card">
+        <div class="card-body">
+          <div class="table">
+            <div class="table-head" style="grid-template-columns:.4fr 1fr .8fr .8fr .8fr">
+              <div>#</div>
+              <div>شماره پیگیری</div>
+              <div>مبلغ</div>
+              <div>وضعیت</div>
+              <div>شهر</div>
+            </div>
+            {% for o in orders %}
+              <div class="table-row" style="grid-template-columns:.4fr 1fr .8fr .8fr .8fr">
+                <div>{{ o.id }}</div>
+                <div class="truncate">{{ o.tracking_code or "—" }}</div>
+                <div>{{ o.total_price|toman }}</div>
+                <div class="pill">{{ o.status }}</div>
+                <div class="truncate">{{ o.city }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="empty">
+        <i class="fa-regular fa-rectangle-list"></i>
+        <div>هنوز سفارشی ثبت نکرده‌اید.</div>
+        <a class="btn btn-primary" href="{{ url_for('products.products') }}">شروع خرید</a>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

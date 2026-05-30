@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} | فروشگاه{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="product-detail">
+      <div class="product-detail-media">
+        <img src="{{ product.image_url }}" alt="{{ product.name }}" />
+      </div>
+      <div class="product-detail-info">
+        <div class="product-meta">
+          <span class="pill">{{ product.category.name }}</span>
+          {% if reviews and reviews|length %}
+            <span class="pill">
+              <i class="fa-solid fa-star"></i>
+              {{ "%.1f"|format((reviews|map(attribute="rating")|sum) / (reviews|length)) }}
+              ({{ reviews|length }})
+            </span>
+          {% endif %}
+        </div>
+        <h1 class="product-detail-title">{{ product.name }}</h1>
+        <div class="product-price product-price-lg">{{ product.price|toman }}</div>
+        <p class="product-detail-desc">{{ product.description }}</p>
+        <div class="card">
+          <div class="card-body">
+            <div class="form-row">
+              <label>انتخاب مدل (رنگ/سایز)</label>
+              <select id="variantSelect">
+                {% for v in variants %}
+                  <option value="{{ v.id }}" data-stock="{{ v.stock }}" {% if v.stock <= 0 %}disabled{% endif %}>
+                    {{ v.label() }} — موجودی: {{ v.stock }}
+                  </option>
+                {% endfor %}
+              </select>
+              <div class="form-hint">گزینه‌های قابل انتخاب بر اساس رنگ/سایز و موجودی نمایش داده می‌شود.</div>
+            </div>
+            <div class="card-actions">
+              <button id="addToCartVariantBtn" class="btn btn-primary js-add-to-cart-variant" type="button">
+                <i class="fa-solid fa-cart-plus"></i>
+                افزودن به سبد خرید
+              </button>
+              <a class="btn btn-ghost" href="{{ url_for('products.products', category=product.category.slug) }}">محصولات مشابه</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {% if related %}
+    <section class="section">
+      <div class="section-head">
+        <h2>محصولات مرتبط</h2>
+      </div>
+      <div class="grid products-grid">
+        {% for p in related %}
+          <article class="card product-card">
+            <a class="product-media" href="{{ url_for('products.product_detail', product_id=p.id) }}">
+              <img src="{{ p.image_thumb_url or p.image_url }}" alt="{{ p.name }}" loading="lazy" />
+            </a>
+            <div class="card-body">
+              <h3 class="product-title">
+                <a href="{{ url_for('products.product_detail', product_id=p.id) }}">{{ p.name }}</a>
+              </h3>
+              <div class="product-price">{{ p.price|toman }}</div>
+              {% set rr = related_ratings.get(p.id) if related_ratings is defined else None %}
+              {% if rr and rr.count %}
+                <div class="muted">
+                  <i class="fa-solid fa-star"></i>
+                  {{ "%.1f"|format(rr.avg) }} ({{ rr.count }})
+                </div>
+              {% endif %}
+              <div class="card-actions">
+                {% set v = (p.variants|selectattr('stock','gt',0)|first) %}
+                <button
+                  class="btn btn-primary js-add-to-cart"
+                  data-variant-id="{{ v.id if v else '' }}"
+                  {% if not v %}disabled{% endif %}
+                >
+                  افزودن
+                </button>
+                <a class="btn btn-ghost" href="{{ url_for('products.product_detail', product_id=p.id) }}">جزئیات</a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="section">
+    <div class="section-head">
+      <h2>نظرات کاربران</h2>
+    </div>
+
+    {% if user_logged_in %}
+      <div class="card">
+        <div class="card-body">
+          <h3 class="card-title">{% if user_review %}ویرایش نظر شما{% else %}ثبت نظر{% endif %}</h3>
+          <form class="form" method="post" action="{{ url_for('products.product_detail', product_id=product.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <div class="form-row">
+              <label>امتیاز</label>
+              <select name="rating" required>
+                {% for i in range(5, 0, -1) %}
+                  <option value="{{ i }}" {% if user_review and user_review.rating == i %}selected{% endif %}>{{ i }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-row">
+              <label>متن نظر</label>
+              <textarea name="comment" rows="4" required minlength="5">{{ user_review.comment if user_review else "" }}</textarea>
+            </div>
+            <button class="btn btn-primary" type="submit">ثبت</button>
+          </form>
+        </div>
+      </div>
+    {% else %}
+      <div class="card">
+        <div class="card-body">
+          <p class="muted">برای ثبت نظر ابتدا وارد شوید.</p>
+          <a class="btn btn-primary" href="{{ url_for('auth.login', next=request.path) }}">ورود</a>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if reviews %}
+      <div class="grid" style="margin-top:14px">
+        {% for r in reviews %}
+          <div class="card">
+            <div class="card-body">
+              <div class="product-meta">
+                <span class="pill"><i class="fa-solid fa-star"></i> {{ r.rating }}</span>
+                <span class="pill">{{ r.user.username }}</span>
+              </div>
+              <div style="margin-top:10px;line-height:2">{{ r.comment }}</div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty small">هنوز نظری ثبت نشده است.</div>
+    {% endif %}
+  </section>
+{% endblock %}

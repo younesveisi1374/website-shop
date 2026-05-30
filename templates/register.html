@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}ثبت‌نام | فروشگاه{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="section-head">
+      <h1>ثبت‌نام</h1>
+    </div>
+
+    <div class="card narrow">
+      <div class="card-body">
+        <form class="form" method="post" action="{{ url_for('auth.register') }}" id="registerForm" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <div class="form-row">
+            <label>نام کاربری</label>
+            <input name="username" type="text" required minlength="3" value="{{ form.username }}" />
+          </div>
+          <div class="form-row">
+            <label>ایمیل</label>
+            <input name="email" type="email" required value="{{ form.email }}" />
+          </div>
+          <div class="form-row">
+            <label>رمز عبور</label>
+            <input name="password" type="password" required minlength="6" />
+          </div>
+          <div class="form-row">
+            <label>تکرار رمز عبور</label>
+            <input name="password2" type="password" required minlength="6" />
+          </div>
+          <button class="btn btn-primary" type="submit">
+            <i class="fa-solid fa-user-plus"></i>
+            ایجاد حساب
+          </button>
+        </form>
+        <div class="card-actions">
+          <a class="btn btn-ghost" href="{{ url_for('auth.login') }}">ورود</a>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

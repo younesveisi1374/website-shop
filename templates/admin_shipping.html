@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}ارسال | مدیریت{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="section-head">
+      <h1>نرخ ارسال</h1>
+      <a class="btn btn-ghost" href="{{ url_for('admin.index') }}">داشبورد</a>
+    </div>
+
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:14px">
+      <div class="card">
+        <div class="card-body">
+          <h2 class="card-title">افزودن/ویرایش نرخ</h2>
+          <form class="form" method="post" action="{{ url_for('admin.shipping') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <div class="form-row">
+              <label>شهر</label>
+              <input name="city" type="text" required />
+            </div>
+            <div class="form-row">
+              <label>روش</label>
+              <select name="method" required>
+                <option value="post">پست</option>
+                <option value="courier">پیک</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>هزینه (تومان)</label>
+              <input name="cost" type="number" min="0" required />
+            </div>
+            <div class="form-row">
+              <label>زمان تقریبی (روز)</label>
+              <input name="eta_days" type="number" min="0" required />
+            </div>
+            <button class="btn btn-primary" type="submit">ذخیره</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <h2 class="card-title">لیست نرخ‌ها</h2>
+          {% if rates %}
+            <div class="table">
+              <div class="table-head" style="grid-template-columns:1fr .7fr .7fr .7fr">
+                <div>شهر</div>
+                <div>روش</div>
+                <div>هزینه</div>
+                <div>زمان</div>
+              </div>
+              {% for r in rates %}
+                <div class="table-row" style="grid-template-columns:1fr .7fr .7fr .7fr">
+                  <div class="truncate">{{ r.city }}</div>
+                  <div class="truncate">{{ "پست" if r.method == "post" else "پیک" }}</div>
+                  <div>{{ r.cost|toman }}</div>
+                  <div>{{ r.eta_days }} روز</div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty small">نرخی ثبت نشده است.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

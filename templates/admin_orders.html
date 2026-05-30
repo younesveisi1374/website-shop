@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}سفارش‌ها | مدیریت{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="section-head">
+      <h1>سفارش‌ها</h1>
+      <div class="admin-actions">
+        <form class="search" method="get" action="{{ url_for('admin.orders') }}">
+          <input type="text" name="q" placeholder="جستجو نام/پیگیری..." value="{{ q }}" />
+          <select name="status">
+            {% for s in statuses %}
+              <option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ s if s else "همه وضعیت‌ها" }}</option>
+            {% endfor %}
+          </select>
+          <button class="btn" type="submit">فیلتر</button>
+        </form>
+        <a class="btn" href="{{ url_for('admin.orders_export_csv') }}">خروجی CSV</a>
+        <a class="btn" href="{{ url_for('admin.orders_export_xlsx') }}">خروجی Excel</a>
+        <a class="btn btn-ghost" href="{{ url_for('admin.index') }}">داشبورد</a>
+      </div>
+    </div>
+
+    {% if orders %}
+      <div class="card">
+        <div class="card-body">
+          <div class="table">
+            <div class="table-head" style="grid-template-columns:.4fr 1fr .8fr .9fr .8fr .4fr">
+              <div>#</div>
+              <div>پیگیری</div>
+              <div>نام</div>
+              <div>شهر/ارسال</div>
+              <div>مبلغ</div>
+              <div></div>
+            </div>
+            {% for o in orders %}
+              <div class="table-row" style="grid-template-columns:.4fr 1fr .8fr .9fr .8fr .4fr">
+                <div>{{ o.id }}</div>
+                <div class="truncate">{{ o.tracking_code or "—" }}</div>
+                <div class="truncate">{{ o.customer_name }}</div>
+                <div class="truncate">{{ o.city }} / {{ "پست" if o.shipping_method == "post" else "پیک" }}</div>
+                <div>{{ o.total_price|toman }}</div>
+                <div class="table-actions">
+                  <a class="icon-btn" href="{{ url_for('admin.order_detail', order_id=o.id) }}"><i class="fa-solid fa-eye"></i></a>
+                </div>
+              </div>
+              <div class="muted" style="margin:6px 0 12px">{{ o.status }}</div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="empty small">سفارشی یافت نشد.</div>
+    {% endif %}
+  </section>
+{% endblock %}

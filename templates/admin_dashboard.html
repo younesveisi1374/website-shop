@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}مدیریت | فروشگاه{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="section-head">
+      <h1>داشبورد مدیریت</h1>
+      <div class="admin-actions">
+        <a class="btn btn-primary" href="{{ url_for('admin.product_new') }}">
+          <i class="fa-solid fa-plus"></i>
+          افزودن محصول
+        </a>
+        <a class="btn" href="{{ url_for('admin.products') }}">مدیریت محصولات</a>
+        <a class="btn" href="{{ url_for('admin.orders') }}">مدیریت سفارش‌ها</a>
+        <a class="btn" href="{{ url_for('admin.users') }}">مدیریت کاربران</a>
+        <a class="btn" href="{{ url_for('admin.categories') }}">دسته‌بندی‌ها</a>
+        <form method="post" action="{{ url_for('admin.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button class="btn btn-ghost" type="submit">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            خروج
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="admin-grid">
+      <div class="card">
+        <div class="card-body">
+          <h2 class="card-title">آمار کلی</h2>
+          <div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:10px">
+            <div class="card" style="box-shadow:none">
+              <div class="card-body">
+                <div class="muted">محصولات</div>
+                <div style="font-size:22px;font-weight:800">{{ stats.product_count }}</div>
+              </div>
+            </div>
+            <div class="card" style="box-shadow:none">
+              <div class="card-body">
+                <div class="muted">سفارش‌ها</div>
+                <div style="font-size:22px;font-weight:800">{{ stats.order_count }}</div>
+              </div>
+            </div>
+            <div class="card" style="box-shadow:none">
+              <div class="card-body">
+                <div class="muted">پیام‌ها</div>
+                <div style="font-size:22px;font-weight:800">{{ stats.message_count }}</div>
+              </div>
+            </div>
+            <div class="card" style="box-shadow:none">
+              <div class="card-body">
+                <div class="muted">کاربران</div>
+                <div style="font-size:22px;font-weight:800">{{ stats.user_count }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <div class="section-head" style="margin:0 0 10px">
+            <h2 class="card-title">آخرین سفارش‌ها</h2>
+            <a class="link" href="{{ url_for('admin.orders') }}">مشاهده همه</a>
+          </div>
+          {% if latest_orders %}
+            <div class="table">
+              <div class="table-head">
+                <div>#</div>
+                <div>نام</div>
+                <div>جمع</div>
+                <div>وضعیت</div>
+              </div>
+              {% for o in latest_orders %}
+                <div class="table-row">
+                  <div>{{ o.id }}</div>
+                  <div class="truncate">{{ o.customer_name }}</div>
+                  <div>{{ o.total_price|toman }}</div>
+                  <div class="pill">{{ o.status }}</div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty small">سفارشی ثبت نشده.</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <div class="section-head" style="margin:0 0 10px">
+            <h2 class="card-title">آخرین پیام‌ها</h2>
+          </div>
+          {% if latest_messages %}
+            <div class="table">
+              <div class="table-head">
+                <div>نام</div>
+                <div>ایمیل</div>
+                <div>پیام</div>
+                <div></div>
+              </div>
+              {% for m in latest_messages %}
+                <div class="table-row" style="grid-template-columns:1fr 1fr 2fr .1fr">
+                  <div class="truncate">{{ m.name }}</div>
+                  <div class="truncate">{{ m.email }}</div>
+                  <div class="truncate">{{ m.message }}</div>
+                  <div></div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty small">پیامی ثبت نشده.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

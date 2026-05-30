@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}تسویه حساب | فروشگاه{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="section-head">
+      <h1>تسویه حساب</h1>
+      <div class="muted">اطلاعات ارسال را وارد کنید.</div>
+    </div>
+
+    <div class="checkout-layout">
+      <div class="card">
+        <div class="card-body">
+          <h2 class="card-title">اطلاعات مشتری</h2>
+          <form class="form" method="post" action="{{ url_for('cart.checkout') }}" id="checkoutForm" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <div class="form-row">
+              <label>نام</label>
+              <input name="customer_name" type="text" required minlength="2" value="{{ form.customer_name }}" />
+              <div class="form-hint">حداقل ۲ کاراکتر</div>
+            </div>
+            <div class="form-row">
+              <label>آدرس</label>
+              <textarea name="address" rows="3" required minlength="10">{{ form.address }}</textarea>
+              <div class="form-hint">حداقل ۱۰ کاراکتر</div>
+            </div>
+            <div class="form-row">
+              <label>شهر</label>
+              <select name="city" required>
+                <option value="">انتخاب کنید</option>
+                {% for c in cities %}
+                  <option value="{{ c }}" {% if form.city == c %}selected{% endif %}>{{ c }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-row">
+              <label>شماره تماس</label>
+              <input name="phone" type="tel" required minlength="7" value="{{ form.phone }}" />
+            </div>
+            <div class="form-row">
+              <label>روش ارسال</label>
+              <select name="shipping_method" required>
+                <option value="post" {% if form.shipping_method == 'post' %}selected{% endif %}>پست</option>
+                <option value="courier" {% if form.shipping_method == 'courier' %}selected{% endif %}>پیک</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" type="submit">
+              <i class="fa-solid fa-check"></i>
+              ثبت سفارش
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <h2 class="card-title">خلاصه سفارش</h2>
+          <div class="order-items">
+            {% for item in totals["items"] %}
+              <div class="order-item">
+                <div class="order-item-name">{{ item.product.name }}</div>
+                <div class="muted">{{ item.variant.label() }} — {{ item.quantity }} × {{ item.unit_price|toman }}</div>
+                <div class="order-item-total">{{ item.line_total|toman }}</div>
+              </div>
+            {% endfor %}
+          </div>
+          <div class="summary-line">
+            <span>جمع اقلام</span>
+            <strong>{{ totals.subtotal|toman }}</strong>
+          </div>
+          <div class="summary-line">
+            <span>تخفیف</span>
+            <strong>{{ totals.discount|toman }}</strong>
+          </div>
+          <div class="summary-line">
+            <span>هزینه ارسال</span>
+            <strong>{{ totals.shipping_cost|toman }}</strong>
+          </div>
+          <div class="summary-line">
+            <span>مبلغ نهایی</span>
+            <strong>{{ totals.total|toman }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

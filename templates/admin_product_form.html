@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% if mode == "new" %}
+  {% set page_title = "افزودن محصول" %}
+{% else %}
+  {% set page_title = "ویرایش محصول" %}
+{% endif %}
+
+{% block title %}{{ page_title }} | مدیریت{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="section-head">
+      <h1>{{ page_title }}</h1>
+      <a class="btn btn-ghost" href="{{ url_for('admin.products') }}">
+        <i class="fa-solid fa-arrow-right"></i>
+        بازگشت
+      </a>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        {% if mode == "new" %}
+          <form class="form" method="post" action="{{ url_for('admin.product_new') }}" enctype="multipart/form-data">
+        {% else %}
+          <form class="form" method="post" action="{{ url_for('admin.product_edit', product_id=product.id) }}" enctype="multipart/form-data">
+        {% endif %}
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <div class="form-row">
+            <label>نام محصول</label>
+            <input name="name" type="text" required minlength="2" value="{{ product.name }}" />
+          </div>
+          <div class="form-row">
+            <label>قیمت (تومان)</label>
+            <input name="price" type="number" required min="0" value="{{ product.price }}" />
+          </div>
+          <div class="form-row">
+            <label>دسته</label>
+            <select name="category_id" required>
+              {% for c in categories %}
+                <option value="{{ c.id }}" {% if product.category_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-row">
+            {% set _img = (product.image_url or '') %}
+            {% set is_uploaded_image = ('static/uploads/' in _img) %}
+            <label>لینک تصویر (اختیاری)</label>
+            <input
+              name="image_url"
+              type="url"
+              placeholder="https://example.com/image.jpg"
+              value="{% if _img and not is_uploaded_image %}{{ _img }}{% endif %}"
+              autocomplete="off"
+            />
+            <div class="form-hint">اگر این فیلد را پر کنید، آپلود فایل غیرفعال می‌شود.</div>
+          </div>
+          <div class="form-row">
+            <label>آپلود عکس</label>
+            <input name="image_file" type="file" accept="image/*" />
+            <div class="form-hint">اگر فایل انتخاب کنید، فیلد لینک تصویر غیرفعال می‌شود.</div>
+          </div>
+          <div class="form-row">
+            <label>آدرس تصویر ذخیره‌شده</label>
+            <input
+              name="stored_image_url"
+              type="text"
+              readonly
+              value="{% if is_uploaded_image %}{{ _img }}{% endif %}"
+            />
+            <div class="form-hint">پس از آپلود و ذخیره، این فیلد به صورت خودکار مقدار می‌گیرد.</div>
+            {% if _img %}
+              {% set _img_src = ('/' ~ _img) if (_img[:7] == 'static/') else _img %}
+              <div class="image-preview">
+                <img src="{{ _img_src }}" alt="preview" loading="lazy" />
+              </div>
+            {% endif %}
+          </div>
+          <div class="form-row">
+            <label>توضیحات</label>
+            <textarea name="description" rows="5" required minlength="10">{{ product.description }}</textarea>
+          </div>
+          <div class="form-row">
+            <label>
+              <input type="checkbox" name="is_active" value="1" {% if product.is_active or mode == "new" %}checked{% endif %} />
+              فعال باشد
+            </label>
+          </div>
+          <button class="btn btn-primary" type="submit">
+            <i class="fa-solid fa-floppy-disk"></i>
+            ذخیره
+          </button>
+        </form>
+      </div>
+    </div>
+
+    {% if mode == "edit" %}
+      <div class="card" style="margin-top:14px">
+        <div class="card-body">
+          <h2 class="card-title">مدل‌ها (رنگ/سایز/موجودی)</h2>
+          {% if variants %}
+            <div class="table">
+              <div class="table-head" style="grid-template-columns:1fr 1fr .7fr .6fr">
+                <div>رنگ</div>
+                <div>سایز</div>
+                <div>موجودی</div>
+                <div></div>
+              </div>
+              {% for v in variants %}
+                <div class="table-row" style="grid-template-columns:1fr 1fr .7fr .6fr">
+                  <div class="truncate">{{ v.color }}</div>
+                  <div class="truncate">{{ v.size }}</div>
+                  <div>
+                    <form method="post" action="{{ url_for('admin.variant_update', variant_id=v.id) }}" class="search" style="justify-content:flex-start">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                      <input name="stock" type="number" min="0" value="{{ v.stock }}" style="width:120px" />
+                      <button class="btn" type="submit">ذخیره</button>
+                    </form>
+                  </div>
+                  <div class="table-actions">
+                    <form method="post" action="{{ url_for('admin.variant_delete', variant_id=v.id) }}" data-confirm="حذف این مدل؟">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                      <button class="icon-btn danger" type="submit"><i class="fa-solid fa-trash"></i></button>
+                    </form>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty small">مدلی ثبت نشده است.</div>
+          {% endif %}
+
+          <div class="hr"></div>
+          <h3 class="card-title">افزودن مدل جدید</h3>
+          <form class="form" method="post" action="{{ url_for('admin.variant_new', product_id=product.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <div class="grid" style="grid-template-columns:1fr 1fr .7fr;gap:10px">
+              <input name="color" type="text" placeholder="رنگ" required />
+              <input name="size" type="text" placeholder="سایز" required />
+              <input name="stock" type="number" min="0" placeholder="موجودی" required />
+            </div>
+            <button class="btn btn-primary" type="submit">افزودن</button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

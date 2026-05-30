@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}خانه | فروشگاه{% endblock %}
+
+{% block content %}
+  <section class="hero">
+    <div class="slider" data-slider>
+      <div class="slide is-active">
+        <div class="slide-content">
+          <h1>خرید سریع و ساده</h1>
+          <p>محصولات منتخب با ارسال سریع و قیمت مناسب</p>
+          <a class="btn btn-primary" href="{{ url_for('products.products') }}">مشاهده محصولات</a>
+        </div>
+      </div>
+      <div class="slide">
+        <div class="slide-content">
+          <h2>تخفیف‌های ویژه</h2>
+          <p>هر هفته چند پیشنهاد جذاب برای شما</p>
+          <a class="btn" href="{{ url_for('products.products', category='electronics') }}">الکترونیک</a>
+        </div>
+      </div>
+      <div class="slide">
+        <div class="slide-content">
+          <h2>کتاب و پوشاک</h2>
+          <p>مینیمال، کاربردی و به‌روز</p>
+          <a class="btn" href="{{ url_for('products.products', category='books') }}">کتاب‌ها</a>
+        </div>
+      </div>
+      <div class="slider-dots" data-slider-dots></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>محصولات ویژه</h2>
+      <a class="link" href="{{ url_for('products.products') }}">همه محصولات</a>
+    </div>
+
+    <div class="grid products-grid">
+      {% for p in featured %}
+        <article class="card product-card">
+          <a class="product-media" href="{{ url_for('products.product_detail', product_id=p.id) }}">
+            <img src="{{ p.image_thumb_url or p.image_url }}" alt="{{ p.name }}" loading="lazy" />
+          </a>
+          <div class="card-body">
+            <div class="product-meta">
+              <span class="pill">{{ p.category.name }}</span>
+              {% set r = ratings.get(p.id) if ratings is defined else None %}
+              {% if r and r.count %}
+                <span class="pill">
+                  <i class="fa-solid fa-star"></i>
+                  {{ "%.1f"|format(r.avg) }} ({{ r.count }})
+                </span>
+              {% endif %}
+            </div>
+            <h3 class="product-title">
+              <a href="{{ url_for('products.product_detail', product_id=p.id) }}">{{ p.name }}</a>
+            </h3>
+            <div class="product-price">{{ p.price|toman }}</div>
+            <div class="card-actions">
+              {% set v = (p.variants|selectattr('stock','gt',0)|first) %}
+              <button
+                class="btn btn-primary js-add-to-cart"
+                data-variant-id="{{ v.id if v else '' }}"
+                {% if not v %}disabled{% endif %}
+              >
+                <i class="fa-solid fa-cart-plus"></i>
+                افزودن به سبد
+              </button>
+              <a class="btn btn-ghost" href="{{ url_for('products.product_detail', product_id=p.id) }}">
+                جزئیات
+              </a>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

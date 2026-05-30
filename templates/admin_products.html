@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}محصولات | مدیریت{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="section-head">
+      <h1>محصولات</h1>
+      <div class="admin-actions">
+        <form class="search" method="get" action="{{ url_for('admin.products') }}">
+          <input type="text" name="q" placeholder="جستجو..." value="{{ q }}" />
+          <button class="btn" type="submit">جستجو</button>
+        </form>
+        <a class="btn btn-primary" href="{{ url_for('admin.product_new') }}">افزودن محصول</a>
+        <a class="btn btn-ghost" href="{{ url_for('admin.index') }}">داشبورد</a>
+      </div>
+    </div>
+
+    {% if products %}
+      <div class="card">
+        <div class="card-body">
+          <div class="table">
+            <div class="table-head" style="grid-template-columns:1.4fr .7fr .7fr .5fr">
+              <div>نام</div>
+              <div>قیمت</div>
+              <div>وضعیت</div>
+              <div></div>
+            </div>
+            {% for p in products %}
+              <div class="table-row" style="grid-template-columns:1.4fr .7fr .7fr .5fr">
+                <div class="truncate">{{ p.name }}</div>
+                <div>{{ p.price|toman }}</div>
+                <div class="pill">{% if p.is_active %}فعال{% else %}غیرفعال{% endif %}</div>
+                <div class="table-actions">
+                  <a class="icon-btn" href="{{ url_for('admin.product_edit', product_id=p.id) }}"><i class="fa-solid fa-pen"></i></a>
+                  <form method="post" action="{{ url_for('admin.product_delete', product_id=p.id) }}" data-confirm="حذف شود؟">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <button class="icon-btn danger" type="submit"><i class="fa-solid fa-trash"></i></button>
+                  </form>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="empty small">محصولی یافت نشد.</div>
+    {% endif %}
+  </section>
+{% endblock %}

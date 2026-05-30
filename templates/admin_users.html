@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}کاربران | مدیریت{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="section-head">
+      <h1>کاربران</h1>
+      <div class="admin-actions">
+        <form class="search" method="get" action="{{ url_for('admin.users') }}">
+          <input type="text" name="q" placeholder="جستجو نام/ایمیل..." value="{{ q }}" />
+          <select name="role">
+            {% for r in roles %}
+              <option value="{{ r }}" {% if role == r %}selected{% endif %}>{{ r if r else "همه نقش‌ها" }}</option>
+            {% endfor %}
+          </select>
+          <button class="btn" type="submit">فیلتر</button>
+        </form>
+        <a class="btn btn-ghost" href="{{ url_for('admin.index') }}">داشبورد</a>
+      </div>
+    </div>
+
+    {% if users %}
+      <div class="card">
+        <div class="card-body">
+          <div class="table">
+            <div class="table-head" style="grid-template-columns:1fr 1.2fr .6fr .7fr .6fr">
+              <div>نام کاربری</div>
+              <div>ایمیل</div>
+              <div>نقش</div>
+              <div>وضعیت</div>
+              <div></div>
+            </div>
+            {% for u in users %}
+              <div class="table-row" style="grid-template-columns:1fr 1.2fr .6fr .7fr .6fr">
+                <div class="truncate">{{ u.username }}</div>
+                <div class="truncate">{{ u.email }}</div>
+                <div class="truncate">{{ u.role }}</div>
+                <div class="pill">{% if u.is_active %}فعال{% else %}غیرفعال{% endif %}</div>
+                <div></div>
+              </div>
+              <div style="margin:8px 0 14px">
+                <form class="search" method="post" action="{{ url_for('admin.user_update', user_id=u.id) }}" style="justify-content:flex-start">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <select name="role">
+                    <option value="customer" {% if u.role == "customer" %}selected{% endif %}>customer</option>
+                    <option value="staff" {% if u.role == "staff" %}selected{% endif %}>staff</option>
+                    <option value="admin" {% if u.role == "admin" %}selected{% endif %}>admin</option>
+                  </select>
+                  <label style="display:flex;align-items:center;gap:8px">
+                    <input type="checkbox" name="is_active" value="1" {% if u.is_active %}checked{% endif %} />
+                    فعال
+                  </label>
+                  <button class="btn" type="submit">ذخیره</button>
+                </form>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="empty small">کاربری یافت نشد.</div>
+    {% endif %}
+  </section>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}ورود مدیر | فروشگاه{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="section-head">
+      <h1>پنل مدیریت</h1>
+    </div>
+
+    <div class="card narrow">
+      <div class="card-body">
+        <form class="form" method="post" action="{{ url_for('admin.index') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <div class="form-row">
+            <label>نام کاربری</label>
+            <input name="username" type="text" required />
+          </div>
+          <div class="form-row">
+            <label>رمز عبور</label>
+            <input name="password" type="password" required />
+          </div>
+          <button class="btn btn-primary" type="submit">
+            <i class="fa-solid fa-lock"></i>
+            ورود
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+{% endblock %}
